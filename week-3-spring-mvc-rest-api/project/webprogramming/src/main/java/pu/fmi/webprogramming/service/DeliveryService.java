@@ -107,21 +107,39 @@ public class DeliveryService implements DeliveryServiceInterface {
 
     // * Проверете дали доставка с такова id съществува:
     //    → Ако не е намерена, хвърлете грешка (DeliveryCustomException) със съобщение "Delivery not found"
+    Delivery delivery = deliveryRepository.findById(id);
+    if (delivery==null){
+      throw new DeliveryCustomException("Delivery not found");
+    }
     // * Проверете дали съществува куриер с подаденото courierId:
     //    → Ако не е намерен, грешка със съобщение "Courier not found"
+    Courier courier = courierRepository.findById(courierId);
+    if (courier==null) {
+      throw new DeliveryCustomException("Courier not found");
+    }
     // * Проверете дали куриера е наличен:
     //    → Ако не е наличен, грешка със съобщение "Courier is not available"
+    if (!courier.isAvailable()){
+      throw new DeliveryCustomException("Courier is not available");
+    }
     // * Ако всички валидации минат успешно
     //    → Назначи куриера на доставката, смени статуса на ASSIGNED и използвай логиката
     //      от предното домашно за изчисляване очаквана дата на доставка
     // * Маркирай куриера като зает
+    delivery.setCourier(courier);
+    delivery.setDeliveryStatus(ASSIGNED);
+
+    LocalDateTime estimatedArrivalAt = deliveryEstimator.estimateArrivalTime(delivery);
+    delivery.setEstimatedArrivalAt(estimatedArrivalAt);
+
+    courier.setAvailable(false);
 
     // ВАЖНО:
     // * Всички предоставени Unit тестове (DeliveryApiTest) трябва да минават успешно
     // * Не променяйте тестовете
     // * Не променяйте сигнатурата на метода
 
-   return null;
+   return delivery;
   }
 
   private boolean isStatusValid(DeliveryStatusEnum currentStatus, DeliveryStatusEnum newStatus) {

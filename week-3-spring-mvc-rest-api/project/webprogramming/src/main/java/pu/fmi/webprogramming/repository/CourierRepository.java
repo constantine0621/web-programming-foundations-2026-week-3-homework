@@ -6,6 +6,7 @@ import pu.fmi.webprogramming.model.Customer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Repository
 public class CourierRepository {
@@ -29,5 +30,13 @@ public class CourierRepository {
 
   public List<Courier> getAllCouriers() {
     return couriers;
+  }
+
+  public Courier findById(Long courierId) {
+
+      return couriers.stream()
+              .filter(c -> Objects.equals(c.getId(), courierId))
+              .findFirst()
+              .orElse(null);
   }
 }
